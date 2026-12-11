@@ -653,6 +653,8 @@ La tabla `INPC` embebida tiene `'2026-04': 145.831` y `'2026-05': 145.831` — v
 | T-65 | Girasol T1+T3: crear `/api/inpc` (serie **SP1**, INPC general base 2Q-jul-2018; query mensual) — el INPC nunca se consultaba en vivo (como T-56/udi) · piso **Art. 17-A CFF** (`Math.max(1,…)`) en factorINPC/Comisión/Mejoras | ✅ CERRADO `62cf94e` · 16-oct-2026 · Arquitecto autoriza · **SP1 verificada en prod** (jul/ago/sep = 145.169/145.462/146.075 al centavo); golden 7/7 |
 | T-66 | Girasol T4: INPC de compra fuera de la tabla (pre-2000) ya NO usa fallback silencioso a dic-2025 — avisa. `getINPCAsync` registra meses faltantes; pantalla/PDF muestran "No disponible"/"No aplicable" + banner `#avisoInpc` (dice si rige el costo mínimo 10%). Respeta `/api/inpc` (SP1 desde 1969). **Cierra el cotejo Girasol (5/5)** | ✅ CERRADO `c552c46` · 16-oct-2026 · Arquitecto autoriza · no cambia ningún número; golden 7/7 |
 | T-67 | Datos (Hito 3): INPC oct-2026 al valor real **147.026** (Banxico SP1 vía `/api/inpc`); arrastre nov-dic; `INPC_VERIFICADO_HASTA`→2026-10 | ✅ CERRADO `d234d48` · 11-nov-2026 · Arquitecto autoriza · golden 7/7 (casos venta-ago, sin cambio); motor intacto |
+| T-68 | CalcPro (`calcpro.html`): agrandar números/símbolos del teclado y display (compu y cel) — solo CSS (`font-size`), lógica intacta. Display 1.8→3rem, dígitos 1.15→1.9rem, etc. | ✅ CERRADO `4931fba` · 08-dic-2026 · pedido Rolo · verificado en escritorio y 375px (no se encima, fila fiscal cabe) |
+| T-69 | Cotejo externo: **INPC nov-2026 estaba mal** (147.026 copia de oct → **148.176** real) + el aviso de frescura ahora llega al PDF (lee `#avisoFrescura`, no solo `#avisoInpc`) + UDI oct/nov agregadas (vencida en sep); marcas INPC/UDI→2026-11 | ✅ CERRADO `574f2c3` · 11-dic-2026 · Arquitecto autoriza · confirmado vs Banxico SP1; golden 7/7; aviso en pantalla Y PDF |
 
 ---
 
@@ -693,7 +695,7 @@ CD07 Senior asume custodia del criterio fiscal acumulado en commits T-24 a T-53 
 | #8 VALOR_UDI desfasado | T-51 | ✅ |
 | #11 meta tags PWA corruptos | T-53 | ✅ |
 | #16/#17 colores residuales CalcPro | T-52 | ✅ |
-| #9 / Ticket 2: INPC 2026 con datos erróneos (ene-mar) + aplanados (abr-dic); UDI stale | T-60 / T-62 / T-63 / T-64 / T-67 | ✅ INPC ene-**oct** reales INEGI/SP1 (oct 147.026, T-67); nov-dic estimado-arrastre; **UDI ene-sep re-verificada vs Banxico `/api/udi` (T-63)**; fuente viva = endpoints |
+| #9 / Ticket 2: INPC 2026 con datos erróneos (ene-mar) + aplanados (abr-dic); UDI stale | T-60 / T-62 / T-63 / T-64 / T-67 / T-69 | ✅ INPC ene-**nov** reales INEGI/SP1 (nov 148.176, T-69); dic estimado-arrastre; **UDI ene-nov reales vs Banxico (T-63/T-69)**; fuente viva = endpoints |
 | manifest.json theme_color azul vs. paleta verde | T-54 | ✅ |
 | Loader JSON ignoraba mejoras/fechaMejoras (ticket Rolo) | T-55 | ✅ |
 | `/api/udi` no existía — UDI nunca en vivo (ticket Rolo) | T-56 / T-63 | ✅ endpoint verificado en prod (23-ago); tabla UDI ene-sep re-verificada vs Banxico |
