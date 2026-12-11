@@ -1407,7 +1407,17 @@
         // Meses de INPC solicitados que NO están en la tabla (se usó fallback dic-2025).
         // Se reinicia en cada corrida de calcularISR; se lee para avisar (T4 Girasol).
         let inpcMesesNoDisponibles = [];
-        
+        // Procedencia del INPC para el PDF — espejo de la UDI (T-56). (b) cotejo Girasol.
+        const inpcFuenteCache = {};       // 'YYYY-MM' -> origen
+        let inpcFuenteVenta = null;       // 'Banxico SIE' | 'tabla local' | 'tabla local (estimado)'
+        let inpcVentaKey    = null;       // 'YYYY-MM' del INPC de venta (mes anterior)
+        // Origen cuando el valor sale de la tabla local: real si es ≤ la marca verificada,
+        // estimado si es un mes de arrastre (> la marca), fuera de rango si no está en la tabla.
+        function inpcFuenteTabla(k) {
+            if (INPC[k] === undefined) return 'tabla local (fuera de rango)';
+            return (k > INPC_VERIFICADO_HASTA) ? 'tabla local (estimado)' : 'tabla local';
+        }
+
         // getINPC ahora es async y respeta toggle de tabla local
         async function getINPCAsync(fecha, usarMesAnterior = false) {
             // Si toggle "Usar tabla local" esta activo, usar directamente la tabla
@@ -1422,6 +1432,7 @@
                     inpcMesesNoDisponibles.push(ky);
                     console.warn('INPC ' + ky + ' no está en la tabla (inicia en 2000) — fallback dic-2025');
                 }
+                inpcFuenteCache[ky] = inpcFuenteTabla(ky);
                 return INPC[ky] || INPC['2025-12'];
             }
             const d = new Date(fecha + 'T12:00:00');
@@ -1441,14 +1452,16 @@
             const apiValue = await fetchINPC(year, month);
             if (apiValue) {
                 inpcCache[key] = apiValue;
+                inpcFuenteCache[key] = 'Banxico SIE';
                 return apiValue;
             }
-            
+
             // Fallback a tabla local
             if (INPC[key] === undefined && !inpcMesesNoDisponibles.includes(key)) {
                 inpcMesesNoDisponibles.push(key);
                 console.warn('INPC ' + key + ' no está en la tabla (inicia en 2000) — fallback dic-2025');
             }
+            inpcFuenteCache[key] = inpcFuenteTabla(key);
             const fallback = INPC[key] || INPC['2025-12'];
             return fallback; // no se cachea el fallback: re-evalúa cada corrida (T4)
         }
@@ -1526,6 +1539,10 @@
             const inpcVenta = await getINPCAsync(fechaVenta, true); // Mes ANTERIOR per Art.124 LISR // Mes ANTERIOR per Art.124 LISR
             const inpcCompra = await getINPCAsync(fechaCompra);
             const factorINPC = Math.max(1, inpcVenta / inpcCompra); // Art. 17-A CFF: si el factor resulta < 1, se considera 1
+            // Procedencia del INPC de venta para el PDF (b): mes anterior a la enajenación
+            const _dVentaAnt = new Date(fechaVenta + 'T12:00:00'); _dVentaAnt.setMonth(_dVentaAnt.getMonth() - 1);
+            inpcVentaKey = _dVentaAnt.getFullYear() + '-' + String(_dVentaAnt.getMonth() + 1).padStart(2, '0');
+            inpcFuenteVenta = inpcFuenteCache[inpcVentaKey] || '-';
             
             const numEnajenantes = parseInt(document.getElementById('numEnajenantes').value) || 1;
             const numExentan = parseInt(document.getElementById('numExentan').value) || 0;
@@ -2449,7 +2466,7 @@
 
         // ── INFLACIÓN / INPC ──────────────────────────────────
         seccion('Actualización por Inflación');
-        txt('INPC mes de venta (mes anterior)', g('resInpcVenta'));
+        txt('INPC mes de venta (mes anterior)', g('resInpcVenta') + ' · ' + (inpcFuenteVenta || '-'));
         txt('INPC mes de compra', g('resInpcCompra'));
         txt('Factor de actualización', g('resFactor'));
         txt('Años transcurridos', g('resAnios'));
