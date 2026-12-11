@@ -1049,10 +1049,10 @@
             // abr-dic estaban aplanados en 145.831. Valores reales verificados vs INEGI.
             '2026-01': 143.588, '2026-02': 144.307, '2026-03': 145.544, '2026-04': 145.831,
             '2026-05': 145.527, '2026-06': 145.131, '2026-07': 145.169,
-            '2026-08': 145.462, '2026-09': 146.075, '2026-10': 147.026,
-            // nov-dic 2026: ESTIMADO — arrastra el último real (oct 147.026) hasta que
-            // INEGI publique (~día 9 de cada mes). Actualizar en el Hito 3 mensual.
-            '2026-11': 147.026, '2026-12': 147.026
+            '2026-08': 145.462, '2026-09': 146.075, '2026-10': 147.026, '2026-11': 148.176,
+            // dic 2026: ESTIMADO — arrastra el último real (nov 148.176) hasta que
+            // INEGI publique (~9-ene-2027). Actualizar en el Hito 3 mensual.
+            '2026-12': 148.176
         };
         
                 // TABLAS ISR POR AÑO (Art. 152 LISR - Anexo 8 RMF)
@@ -1110,16 +1110,16 @@
         }
         
         // Valor UDI (actualizar periodicamente)
-        const VALOR_UDI = 8.816055; // Septiembre 2026 (Banxico día 10) — último recurso; /api/udi es la fuente viva
+        const VALOR_UDI = 8.897671; // Noviembre 2026 (Banxico día 10) — último recurso; /api/udi es la fuente viva
         const EXENCION_UDIS = 700000; // 700,000 UDIs
 
         // Última verificación contra fuente oficial — ACTUALIZAR en cada Hito 3 (T-61)
         // OJO: es el último mes VERIFICADO contra fuente, NO el último mes de la tabla
         // (que trae meses estimados/placeholder). Ver check de frescura más abajo.
-        // INPC: oct-2026 real (INEGI/Banxico SP1, 147.026); nov+ ESTIMADO (arrastre).
-        // UDI: jun-2026 (DOF 10-jun) agregado en T-60; jul+ se resuelven vía /api/udi.
-        const INPC_VERIFICADO_HASTA = '2026-10'; // INEGI
-        const UDI_VERIFICADO_HASTA  = '2026-09'; // Banxico SIE
+        // INPC: nov-2026 real (INEGI/Banxico SP1, 148.176); dic ESTIMADO (arrastre).
+        // UDI: ene-nov 2026 real (Banxico SP68257); dic+ se resuelven vía /api/udi.
+        const INPC_VERIFICADO_HASTA = '2026-11'; // INEGI
+        const UDI_VERIFICADO_HASTA  = '2026-11'; // Banxico SIE
 
         // === VALORES UDI OFICIALES (Banxico SIE CP150) ===
         // Fallback estático para getUDIAsync() cuando /api/udi no responde
@@ -1261,7 +1261,7 @@
             // agregador; jun estaba mal por 0.0009: 8.830830 → 8.829940 real).
             '2026-01': 8.674409, '2026-02': 8.699209, '2026-03': 8.735470, '2026-04': 8.819269,
             '2026-05': 8.841037, '2026-06': 8.829940, '2026-07': 8.808839, '2026-08': 8.797743,
-            '2026-09': 8.816055,
+            '2026-09': 8.816055, '2026-10': 8.853467, '2026-11': 8.897671,
         };
         
         // Obtener UDI por fecha (usa mes de la fecha)
@@ -2453,19 +2453,22 @@
         txt('INPC mes de compra', g('resInpcCompra'));
         txt('Factor de actualización', g('resFactor'));
         txt('Años transcurridos', g('resAnios'));
-        // T4: aviso de INPC no disponible (si lo hay en pantalla), sin emoji para WinAnsi
-        const avInpc = document.getElementById('avisoInpc');
-        if (avInpc && avInpc.style.display !== 'none' && avInpc.textContent.trim()) {
+        // Los avisos que salen en PANTALLA deben salir también en el PDF (sin emoji, WinAnsi):
+        //  #avisoFrescura = índices de un mes posterior al último verificado contra fuente
+        //  #avisoInpc     = mes de INPC fuera de la tabla (compras pre-2000)
+        ['avisoFrescura', 'avisoInpc'].forEach(function (avId) {
+            const av = document.getElementById(avId);
+            if (!av || av.style.display === 'none' || !av.textContent.trim()) return;
             doc.setFontSize(8);
             doc.setFont('helvetica', 'italic');
             doc.setTextColor(...GRIS);
-            const avTxt = 'Aviso: ' + avInpc.textContent.replace(/[Ā-￿]/g, '').trim();
+            const avTxt = 'Aviso: ' + av.textContent.replace(/[Ā-￿]/g, '').trim();
             const wrap = doc.splitTextToSize(avTxt, pageW - margen * 2);
             doc.text(wrap, margen, y);
             y += wrap.length * 4 + 1;
             doc.setFont('helvetica', 'normal');
             doc.setTextColor(...NEGRO);
-        }
+        });
         linea();
 
         // ── DEDUCCIONES ───────────────────────────────────────
